@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كويز بُنَاةُ الْمَجْدِ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@700;800&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eaf4ff;--card:#fff;--ink:#10243e;--muted:#52667f;--line:#c9dcf0;--sun:#ffc93c;--sun-ink:#10243e;--brick:#e4572e;--ok:#1f7a3d;--okbg:#e5f5ea;--bad:#b42318;--badbg:#fdecea;--sel:#fff4cf;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b2e;--card:#14283f;--ink:#eaf2fb;--muted:#9db3cc;--line:#2a4463;--brick:#f08a4b;--ok:#7be0a0;--okbg:#12362a;--bad:#ff9a8f;--badbg:#3d1d1d;--sel:#3a3318;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1b2e;--card:#14283f;--ink:#eaf2fb;--muted:#9db3cc;--line:#2a4463;--brick:#f08a4b;--ok:#7be0a0;--okbg:#12362a;--bad:#ff9a8f;--badbg:#3d1d1d;--sel:#3a3318;color-scheme:dark}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.8 Tajawal,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 36px}
+h1,h2,.big{font-family:"Baloo Bhaijaan 2",Tajawal,Tahoma,sans-serif;line-height:1.35;margin:0}
+.hat{font-size:44px;line-height:1}
+h1{font-size:34px;margin:6px 0 4px}
+.sub{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+button{font:inherit;cursor:pointer}
+.go{width:100%;margin-top:16px;padding:12px;border:0;border-radius:14px;background:var(--sun);color:var(--sun-ink);font-weight:800;font-size:19px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.go.alt{background:transparent;border:2px solid var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#wall{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+#wall .b{height:24px;border-radius:6px;border:2px dashed var(--line);transition:background .25s,border-color .25s}
+#wall .b:nth-child(n+5){transform:translateX(-12%)}
+#wall .b.on{background:var(--brick);border:2px solid var(--brick)}
+#wall .b.ok{background:var(--sun);border:2px solid var(--sun)}
+#wall .b.no{border:2px dashed var(--bad)}
+.count{color:var(--muted);font-weight:700;margin:0 0 4px}
+h2{font-size:24px;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:right;margin:8px 0;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.opt.sel{border-color:var(--sun);background:var(--sel);font-weight:700}
+.big{font-size:56px}
+.msg{font-size:20px;font-weight:700;margin:4px 0 14px}
+.rev{border-radius:14px;padding:12px 14px;margin:10px 0;border-inline-start:6px solid var(--line);background:var(--card)}
+.rev.ok{border-inline-start-color:var(--ok);background:var(--okbg)}
+.rev.no{border-inline-start-color:var(--bad);background:var(--badbg)}
+.rev p{margin:2px 0}
+.rev .q{font-weight:800}
+.rev .w{color:var(--bad);font-weight:700}
+.rev .r{color:var(--ok);font-weight:700}
+.rev .e{color:var(--muted);font-size:15px}
+@media (prefers-reduced-motion:reduce){#wall .b{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="wall" aria-hidden="true"></div>
+
+  <section id="start">
+    <div class="hat" aria-hidden="true">👷</div>
+    <h1>كويز بُنَاةُ الْمَجْدِ</h1>
+    <p class="sub">٨ أسئلة عن الدرس. كل إجابة تضيف طوبة للسور، وفي الآخر تعرف درجتك والإجابات الصحيحة.</p>
+    <div class="card">
+      <label for="name">اسمك (اختياري)</label>
+      <input id="name" type="text" maxlength="30" autocomplete="off">
+      <button class="go" id="startBtn" type="button">ابدأ البناء</button>
+    </div>
+  </section>
+
+  <section id="quiz" hidden>
+    <p class="count" id="count"></p>
+    <div class="card">
+      <h2 id="qtext"></h2>
+      <div id="opts"></div>
+      <button class="go" id="next" type="button" disabled>التالي</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <p class="count" id="who"></p>
+      <div class="big" id="score"></div>
+      <p class="msg" id="msg"></p>
+      <button class="go alt" id="again" type="button">حاول مرة تانية</button>
+    </div>
+    <h2 style="margin:20px 0 4px">مراجعة الإجابات</h2>
+    <div id="review"></div>
+  </section>
+</div>
+
+<script>
+const Q=[
+{q:"ما معنى «نِضَالًا»؟",o:["كفاحًا","راحة","سفرًا","حزنًا"],a:0,e:"النضال يعني الجهاد والكفاح."},
+{q:"ماذا تعني كلمة «الجَوَارِي»؟",o:["السفن","الطيور","الجبال","الأنهار"],a:0,e:"الجواري جمع جارية، وهي السفن."},
+{q:"ما عكس كلمة «مُحَالًا»؟",o:["ممكنًا","مستحيلًا","بعيدًا","صعبًا"],a:0,e:"محال تعني مستحيل، وضدها ممكن."},
+{q:"ما المقصود بكلمة «سَابِحَات» في القصيدة؟",o:["طائرات ومركبات فضائية","أسماك","سفن","سحب"],a:0,e:"المراد بالسابحات الطائرات والمركبات الفضائية."},
+{q:"من شاعر قصيدة «بُنَاةُ الْمَجْدِ»؟",o:["عبد العزيز عتيق","أحمد شوقي","حافظ إبراهيم","معروف الرصافي"],a:0,e:"القصيدة للشاعر المصري عبد العزيز عتيق."},
+{q:"صح أم خطأ: وقفت إنجازات البشر عند البر والبحر.",o:["صح","خطأ"],a:1,tf:true,e:"الإنجازات امتدت إلى الفضاء أيضًا."},
+{q:"في «وَأَلْبَسْنَا مَعَالِمَهَا جَمَالًا» صوّر الشاعر الجمال بـ:",o:["الثوب","الجبل","السفينة","النهر"],a:0,e:"صوّر الجمال كأنه ثوب، والأرض كأنها إنسان يلبسه، وهذا تعبير مجازي."},
+{q:"الكلمات «جَمَالًا، نِضَالًا، احْتِمَالًا» بينها:",o:["تماثل في النهاية (جرس موسيقي)","تضاد","ترادف","تشبيه"],a:0,e:"كلمات متماثلة النهاية تعطي القصيدة موسيقى تطرب الأذن."}
+];
+const $=id=>document.getElementById(id);
+let i=0,sel=null,order=[],ans=[];
+const wall=$("wall");
+for(let k=0;k<Q.length;k++){const d=document.createElement("div");d.className="b";wall.appendChild(d);}
+function bricks(){return wall.children;}
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+function show(id){["start","quiz","result"].forEach(s=>{$(s).hidden=s!==id;});window.scrollTo(0,0);}
+function start(){
+  i=0;ans=[];
+  order=Q.map(q=>{const idx=q.o.map((_,k)=>k);return q.tf?idx:shuffle(idx);});
+  Array.from(bricks()).forEach(b=>{b.className="b";});
+  show("quiz");render();
+}
+function render(){
+  const q=Q[i];sel=null;
+  $("count").textContent="السؤال "+(i+1)+" من "+Q.length;
+  $("qtext").textContent=q.q;
+  const box=$("opts");box.textContent="";
+  order[i].forEach(k=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="opt";b.textContent=q.o[k];
+    b.addEventListener("click",()=>{
+      sel=k;
+      Array.from(box.children).forEach(c=>c.classList.remove("sel"));
+      b.classList.add("sel");$("next").disabled=false;
+    });
+    box.appendChild(b);
+  });
+  $("next").disabled=true;
+  $("next").textContent=i===Q.length-1?"إنهاء وعرض النتيجة":"التالي";
+}
+function next(){
+  ans.push(sel);
+  bricks()[i].classList.add("on");
+  if(i<Q.length-1){i++;render();}else{finish();}
+}
+function finish(){
+  let score=0;
+  Array.from(bricks()).forEach((b,k)=>{
+    const right=ans[k]===Q[k].a;
+    if(right)score++;
+    b.className="b "+(right?"ok":"no");
+  });
+  const nm=$("name").value.trim();
+  $("who").textContent=nm?nm+"، هذه درجتك":"هذه درجتك";
+  $("score").textContent=score+" / "+Q.length;
+  $("msg").textContent=score===Q.length?"ممتاز! أنت من بناة المجد 🏆":score>=6?"رائع! أنت قريب جدًا 👏":score>=4?"كويس، راجع الأبيات وحاول مرة تانية 💪":"ولا يهمك، شاهد الفيديو تاني وحاول 😊";
+  const rv=$("review");rv.textContent="";
+  Q.forEach((q,k)=>{
+    const right=ans[k]===q.a;
+    const d=document.createElement("div");d.className="rev "+(right?"ok":"no");
+    const add=(cls,t)=>{const p=document.createElement("p");p.className=cls;p.textContent=t;d.appendChild(p);};
+    add("q",(k+1)+") "+q.q);
+    if(!right)add("w","إجابتك: "+q.o[ans[k]]);
+    add("r",(right?"إجابتك صحيحة: ":"الإجابة الصحيحة: ")+q.o[q.a]);
+    add("e",q.e);
+    rv.appendChild(d);
+  });
+  show("result");
+}
+$("startBtn").addEventListener("click",start);
+$("next").addEventListener("click",next);
+$("again").addEventListener("click",start);
+</script>
+</body>
+</html>
